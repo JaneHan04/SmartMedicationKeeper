@@ -1,0 +1,35 @@
+# ===== Android =====
+*.apk
+*.aab
+*.dex
+*.class
+*.log
+*.ap_
+*.hprof
+
+# Gradle
+.gradle/
+build/
+local.properties
+
+# Android Studio / IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+
+# OS
+.DS_Store
+Thumbs.db
+
+# ===== Keil MDK / STM32 =====
+Objects/
+Listings/
+DebugConfig/
+*.uvguix
+*.scvd
+*.uvoptx
+JLinkLog.txt
+*.Administrator
+
+# ===== 大文件 =====
+*.mp4

@@ -1,0 +1,157 @@
+================================================================================
+                    智能服药管家 — 技术设计文档（TDD）
+================================================================================
+文档版本：V3.0
+编写日期：2026-06-26
+文档状态：正式版（软硬件联调完成）
+技术栈：Android Kotlin + WiFi TCP + STM32F103 + ESP8266-01S + 麦克纳姆轮
+================================================================================
+
+
+一、系统架构
+
+    [Android APP] --WiFi TCP Client--> [ESP8266-01S TCP Server] --UART--> [STM32F103]
+                                                                         |
+                                                                    PWM (TIM2/TIM4)
+                                                                         |
+                                                                  [4×直流电机 麦克纳姆轮]
+
+
+二、工程结构（实际代码）
+
+    app/src/main/java/com/example/smartmedication/
+    ├── ui/
+    │   ├── MainActivity.kt              # 主界面（Toolbar动态适配+三Tab导航+声音设置）
+    │   ├── plan/
+    │   │   ├── PlanFragment.kt           # 计划列表（FAB新建+编辑/删除/复制/启停）
+    │   │   ├── PlanAdapter.kt            # 计划适配器
+    │   │   ├── PlanEditActivity.kt       # 编辑计划（名称+日期范围+备注+WindowInsets）
+    │   │   ├── PlanDetailActivity.kt     # 计划详情页（药品列表+FAB+WindowInsets）
+    │   │   └── DrugEditActivity.kt       # 药品编辑（图片+信息+服药设置+WindowInsets）
+    │   ├── record/
+    │   │   ├── RecordFragment.kt
+    │   │   └── RecordAdapter.kt
+    │   └── serial/
+    │       └── SerialFragment.kt         # WiFi调试控制台（收发+日志+快捷按钮）
+    ├── data/model/
+    │   ├── MedicationPlan.kt / DrugInfo.kt   # 计划+药品数据模型
+    │   └── MedicationRecord.kt               # 服药记录+状态枚举
+    ├── data/repository/
+    │   ├── PlanRepository.kt             # 计划仓库（自动Alarm调度）
+    │   └── RecordRepository.kt           # 记录仓库
+    ├── ble/                              # 注：已改为WiFi，保留包名
+    │   ├── WifiManager.kt                # WiFi TCP通信管理器（Server模式）
+    │   ├── WifiConnectDialog.kt          # WiFi连接弹窗（已弃用，改静默启动）
+    │   └── CommLogManager.kt             # 通信日志管理器（Flow推送，500条上限）
+    ├── reminder/
+    │   ├── ReminderScheduler.kt          # AlarmManager精确定时调度
+    │   ├── ReminderReceiver.kt           # 广播接收器（全屏通知+Activity启动）
+    │   ├── TimeReminderActivity.kt       # 到点提醒（送药/延后/跳过全流程+WiFi指令）
+    │   ├── SoundPrefs.kt                 # 提示音偏好（SharedPreferences）
+    │   └── SoundSettingsDialog.kt        # 提示音设置弹窗（蓝色顶栏+圆角）
+    ├── storage/
+    │   └── StorageManager.kt             # Gson JSON/JSONL文件存储
+    └── util/
+        └── ConfirmDialog.kt              # 二次确认对话框（含输入框模式）
+
+
+三、关键实现细节
+
+3.1 WiFi通信架构
+    - ESP8266-01S通过AT指令配置为AP模式(SSID:ESP8266AP_test) + TCP Server(8080)
+    - 手机连接WiFi后作为TCP Client直连192.168.4.1:8080
+    - ESP8266使用透传模式(CIPMODE=1)，TCP数据直接转发至STM32 UART1(115200bps)
+    - WifiManager单例管理：connect/disconnect/sendCommand/sendRaw
+    - 全部网络操作在后台线程执行，通过Flow推送状态到UI
+    - 支持发送失败自动重试机制
+
+3.2 通信协议（@+字符 ASCII双字节）
+    格式：@ + 单命令字符
+    例：@F=前进 @1=到卧室 @S=停止
+
+    协议演进历程：
+    V1: 原始字节0x32-0x52 → ESP8266状态文本数字(0x30-0x39)误触发
+    V2: 非ASCII字节0xA0-0xC2 → ESP8266透传模式下解析异常
+    V3: @+字符双字节 ← 当前版本，稳定运行
+
+    STM32侧采用简单状态机：等待@ → 收到@后读下一个字符 → 查表执行
+    非@字符全部忽略，有效滤除ESP8266所有状态输出
+
+3.3 送药流程实现
+    TimeReminderActivity.onDispense()
+    → 目的地选择弹窗（客厅/卧室/厨房）
+    → Thread { WifiManager.sendCommand('@'+cmdChar) }
+    → showDeliveryProgress(routeTimeMs)  // 根据路线时长等待
+    → MediaPlayer(arrived.mp3) + Vibrator
+    → showTakeConfirm() → 取药确认弹窗
+    → 二次确认已服药 → Thread { sendCommand(returnCmd) }
+    → showReturnProgress(returnTimeMs)
+    → finish()
+
+    路线时间：到卧室/客厅≈5.5s，到厨房≈9s
+
+3.4 提醒引擎
+    - AlarmManager.setExactAndAllowWhileIdle() 精确到秒
+    - 全屏通知 + setFullScreenIntent + CATEGORY_ALARM
+    - CountDownTimer 60s → 60s 双层倒计时
+    - 语音模式每20s播一次，非语音模式首尾各一次
+    - 延后通知栏倒计时每秒刷新
+
+3.5 数据存储
+    - MedicationPlan + DrugInfo: Gson → plans.json
+    - MedicationRecord: Gson → medication_YYYY-MM.jsonl（按月分文件追加）
+    - 提示音偏好: SharedPreferences
+
+3.6 UI技术要点
+    - Toolbar + WindowInsetsCompat动态适配状态栏（所有页面统一）
+    - 蓝色顶栏 #2196F3，minHeight=56dp（由代码动态加paddingTop）
+    - 弹窗：MaterialAlertDialogBuilder + bg_dialog_rounded(12dp圆角) + 87%宽度
+    - WiFi控制台：黑底(#1E1E1E) + 绿字(#00FF00)终端风格
+    - 按钮白色底通过代码setBackgroundTintList强制覆盖Material主题默认蓝色
+    - 药品时间编辑：Handler.postDelayed(400ms)确保View完全inflate后再填入
+
+3.7 软启动/软停止保护（硬件保护机制）
+    - 启动：PWM从20→150平滑爬升，每步15ms
+    - 停止：PWM从150→0七步缓降，每步约9ms
+    - 目的：分散电机反电动势，防止高压尖峰击穿核心板
+    - 动作间隔：每步之间500ms冷却
+
+3.8 STM32关键代码参数
+    - PWM频率：TIM2/TIM4，Period=1000-1，Prescaler=720-1（72MHz→1KHz PWM）
+    - 速度：CAR_SPEED=150（占空比15%）
+    - 转向90°延时：1500ms
+    - 自动重连：开机延迟3秒后首次连接，空闲500万次主循环迭代后重连
+    - Key1：保留为手动重连触发
+
+
+四、已解决的重大问题
+
+4.1 ESP8266状态文本误触发小车
+    现象：WiFi连接/断开时小车随机移动
+    根因：ESP8266输出IP地址等文本含ASCII数字0x30-0x39，恰好命中旧版指令码
+    解决：协议改为@前缀双字节格式，STM32只响应@+合法命令字符
+
+4.2 NetworkOnMainThreadException
+    现象：APP发送指令时崩溃
+    根因：Socket.write()在主线程执行被Android禁止
+    解决：所有网络操作移至后台线程（Thread {} 或协程）
+
+4.3 药品编辑时间丢失
+    现象：编辑已有药品时时间字段为空
+    根因：Spinner切换触发视图重建，异步回调时序不可靠
+    解决：Handler.postDelayed(400ms) + 先保存times数据再设置spinner
+
+4.4 提示音试听被中断
+    现象：点击试听后立即静音
+    根因：refreshDialog()重建弹窗时dismiss触发stopPreview()
+    解决：dismiss前先setOnDismissListener(null)
+
+4.5 核心板烧毁
+    现象：连续执行送药路径时STM32烧毁
+    根因：Car_Stop瞬间同时切断四个电机PWM产生反电动势高压尖峰
+    解决：加入软启动/软停止保护，PWM平滑变化
+
+
+================================================================================
+                              文档结束
+================================================================================

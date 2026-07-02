@@ -1,0 +1,68 @@
+<resources>
+    <string name="app_name">智能服药管家</string>
+
+    <!-- 底栏导航 -->
+    <string name="tab_plan">服药计划</string>
+    <string name="tab_record">服药记录</string>
+    <string name="tab_serial">串口监控</string>
+
+    <!-- 服药计划 -->
+    <string name="add_plan">新建计划</string>
+    <string name="edit_plan">编辑计划</string>
+    <string name="plan_name">计划名称</string>
+    <string name="drug_name">药品名称</string>
+    <string name="drug_dose">单次剂量（如1片）</string>
+    <string name="drug_slot">关联槽位</string>
+    <string name="drug_note">备注（如饭后服用）</string>
+    <string name="start_date">开始日期</string>
+    <string name="end_date">结束日期</string>
+    <string name="repeat_days">每周服药日</string>
+    <string name="times_per_day">每日服药次数</string>
+    <string name="drug_count">药品种类数</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
+    <string name="delete">删除</string>
+    <string name="copy">复制</string>
+    <string name="edit">编辑</string>
+    <string name="test_dispense">手动测试放药</string>
+    <string name="enabled">已启用</string>
+    <string name="disabled">已停用</string>
+    <string name="no_plan">暂无计划，点击 + 新建</string>
+    <string name="next_reminder">下次提醒：%1$s</string>
+    <string name="ble_not_connected">请先连接设备</string>
+
+    <!-- 服药记录 -->
+    <string name="no_record">暂无服药记录</string>
+
+    <!-- 串口监控 -->
+    <string name="serial_pause">暂停滚动</string>
+    <string name="serial_clear">清空屏幕</string>
+    <string name="serial_export">导出</string>
+    <string name="serial_waiting">等待设备连接…</string>
+    <string name="serial_connected">已连接</string>
+    <string name="serial_disconnected">未连接</string>
+
+    <!-- 确认对话框 -->
+    <string name="confirm_delete_plan">确定要删除该服药计划吗？此操作不可恢复</string>
+    <string name="confirm_copy_plan">确定要复制该服药计划吗？</string>
+    <string name="confirm_test_dispense">确定要测试放药流程吗？请确保设备已就绪</string>
+    <string name="confirm_clear_serial">确定要清空当前显示的串口日志吗？</string>
+    <string name="confirm_snooze">确定延后 10 分钟吗？</string>
+
+    <!-- 到点提醒 -->
+    <string name="reminder_title">服药时间到了</string>
+    <string name="reminder_choose">请选择操作</string>
+    <string name="btn_dispense">送药</string>
+    <string name="btn_snooze">延后十分钟</string>
+    <string name="btn_skip">不服药</string>
+    <string name="btn_taken">已服药</string>
+    <string name="btn_home_done">药盒已归位</string>
+
+    <!-- 状态标签 -->
+    <string name="status_confirmed">已确认服药</string>
+    <string name="status_snooze">延后服药</string>
+    <string name="status_skipped">不服药</string>
+    <string name="status_missed">未确认</string>
+    <string name="status_dispensed">已放药</string>
+    <string name="status_retrieved">已回收</string>
+</resources>

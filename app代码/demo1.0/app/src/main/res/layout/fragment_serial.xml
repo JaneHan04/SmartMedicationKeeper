@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/serial_bg"
+    android:orientation="vertical">
+
+    <!-- 工具栏 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="6dp"
+        android:background="#FF2A2A2A">
+
+        <TextView
+            android:id="@+id/text_wifi_status"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="未连接"
+            android:textColor="#FFFF5252"
+            android:textSize="13sp"
+            android:background="@drawable/bg_input_white" />
+
+        <Button
+            android:id="@+id/btn_connect"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_input_white"
+            android:text="启动服务"
+            android:textColor="#FF80CBC4"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- 日志区域 -->
+    <ScrollView
+        android:id="@+id/scroll_serial"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="8dp">
+
+        <TextView
+            android:id="@+id/text_serial_log"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:text="等待启动…"
+            android:textColor="@color/serial_text"
+            android:textSize="12sp" />
+    </ScrollView>
+
+    <!-- 快捷目的地按钮 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#FF222222"
+        android:orientation="horizontal"
+        android:padding="4dp">
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <Button android:id="@+id/btn_go_1" android:layout_width="match_parent" android:layout_height="36dp"
+                android:text="🏠 客厅" android:textSize="12sp" android:textColor="@color/white"
+                android:backgroundTint="#FF1976D2" android:layout_margin="2dp" />
+            <Button android:id="@+id/btn_back_1" android:layout_width="match_parent" android:layout_height="36dp"
+                android:text="客厅回" android:textSize="12sp" android:textColor="#FF333333"
+                android:backgroundTint="#FFE0E0E0" android:layout_margin="2dp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <Button android:id="@+id/btn_go_2" android:layout_width="match_parent" android:layout_height="36dp"
+                android:text="🛏 卧室" android:textSize="12sp" android:textColor="@color/white"
+                android:backgroundTint="#FF1976D2" android:layout_margin="2dp" />
+            <Button android:id="@+id/btn_back_2" android:layout_width="match_parent" android:layout_height="36dp"
+                android:text="卧室回" android:textSize="12sp" android:textColor="#FF333333"
+                android:backgroundTint="#FFE0E0E0" android:layout_margin="2dp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <Button android:id="@+id/btn_go_3" android:layout_width="match_parent" android:layout_height="36dp"
+                android:text="🍳 厨房" android:textSize="12sp" android:textColor="@color/white"
+                android:backgroundTint="#FF1976D2" android:layout_margin="2dp" />
+            <Button android:id="@+id/btn_back_3" android:layout_width="match_parent" android:layout_height="36dp"
+                android:text="厨房回" android:textSize="12sp" android:textColor="#FF333333"
+                android:backgroundTint="#FFE0E0E0" android:layout_margin="2dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 发送区域 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#FF2A2A2A"
+        android:orientation="vertical"
+        android:padding="6dp"
+        android:id="@+id/layout_send">
+
+        <!-- 模式 + 清空 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <RadioGroup
+                android:id="@+id/radio_mode"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/radio_ascii"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:text="ASCII"
+                    android:textColor="#FFCCCCCC"
+                    android:textSize="11sp"
+                    android:checked="true"
+                    android:buttonTint="#FF80CBC4" />
+
+                <RadioButton
+                    android:id="@+id/radio_hex"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:text="HEX"
+                    android:textColor="#FFCCCCCC"
+                    android:textSize="11sp"
+                    android:buttonTint="#FF80CBC4" />
+
+                <RadioButton
+                    android:id="@+id/radio_utf8"
+                    android:layout_width="wrap_content"
+                    android:layout_height="32dp"
+                    android:text="UTF-8"
+                    android:textColor="#FFCCCCCC"
+                    android:textSize="11sp"
+                    android:buttonTint="#FF80CBC4" />
+            </RadioGroup>
+
+            <Button
+                android:id="@+id/btn_clear"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginStart="6dp"
+                android:text="清空"
+                android:textColor="@color/white"
+                android:textSize="14sp"
+                android:backgroundTint="#FFFFC107"
+                android:paddingHorizontal="12dp" />
+        </LinearLayout>
+
+        <!-- 输入 + 发送 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:layout_marginTop="2dp">
+
+            <EditText
+                android:id="@+id/edit_input"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_input_white"
+                android:hint="输入指令，如 @1 或 40 31"
+                android:textColor="#FF333333"
+                android:textColorHint="#FFBBBBBB"
+                android:textSize="13sp"
+                android:paddingHorizontal="10dp"
+                android:singleLine="true" />
+
+            <Button
+                android:id="@+id/btn_send"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginStart="6dp"
+                android:text="发送"
+                android:textColor="@color/white"
+                android:textSize="14sp"
+                android:backgroundTint="@color/primary_blue"
+                android:paddingHorizontal="16dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

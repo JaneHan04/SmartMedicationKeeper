@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 灰色圆角背景 -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="8dp" />
+            <stroke android:width="1dp" android:color="#FFCFCFCF" />
+            <solid android:color="#FFF8F8F8" />
+        </shape>
+    </item>
+    <!-- 下拉箭头 -->
+    <item
+        android:right="12dp"
+        android:gravity="center_vertical|end"
+        android:width="12dp"
+        android:height="12dp">
+        <bitmap
+            android:src="@android:drawable/arrow_down_float"
+            android:tint="#FF999999" />
+    </item>
+</layer-list>

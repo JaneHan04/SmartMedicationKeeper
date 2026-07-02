@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:layout_marginTop="6dp">
+
+    <TextView
+        android:id="@+id/text_time_label"
+        android:layout_width="56dp"
+        android:layout_height="wrap_content"
+        android:text="时间"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp" />
+
+    <EditText
+        android:id="@+id/edit_time"
+        android:layout_width="0dp"
+        android:layout_height="46dp"
+        android:layout_weight="1"
+        android:hint="点击选择时间"
+        android:focusable="false"
+        android:clickable="true"
+        android:cursorVisible="false"
+        android:background="@drawable/bg_input_white"
+        android:paddingHorizontal="12dp"
+        android:textColor="@color/text_primary"
+        android:textColorHint="#FFBBBBBB"
+        android:textSize="14sp"
+        android:gravity="center_vertical"
+        android:drawableEnd="@android:drawable/ic_menu_recent_history"
+        android:drawableTint="#FF999999"
+        android:drawablePadding="8dp" />
+</LinearLayout>
