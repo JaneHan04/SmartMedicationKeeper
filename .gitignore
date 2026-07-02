@@ -30,6 +30,3 @@ DebugConfig/
 *.uvoptx
 JLinkLog.txt
 *.Administrator
-
-# ===== 大文件 =====
-*.mp4
